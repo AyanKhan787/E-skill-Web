@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-SKILLS WEB | The Ultimate Engineering Experience</title>
+    <style>
+        /* === SYSTEM VARIABLES & RESET === */
+        :root {
+            --bg-dark: #030305;
+            --bg-card: #0a0a10;
+            --cyan: #00f0ff;
+            --violet: #8a2be2;
+            --pink: #ff00ff;
+            --text-main: #ffffff;
+            --text-dim: #888899;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* === CUSTOM CYBER SCROLLBAR === */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); border-left: 1px solid var(--border); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(var(--cyan), var(--violet)); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--pink); }
+
+        /* === CUSTOM CURSOR === */
+        .cursor-dot {
+            width: 8px; height: 8px; background: var(--cyan); border-radius: 50%;
+            position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); box-shadow: 0 0 15px var(--cyan);
+        }
+        .cursor-ring {
+            width: 40px; height: 40px; border: 1px solid var(--violet); border-radius: 50%;
+            position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s;
+        }
+
+        /* === SCROLL PROGRESS BAR === */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--pink));
+            width: 0%; z-index: 10000; box-shadow: 0 0 10px var(--cyan);
+        }
+
+        /* === 1. HERO SECTION (Canvas + Giant Branding) === */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: relative; overflow: hidden; background: #000;
+        }
+        
+        #heroCanvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.6;
+        }
+        
+        .hero-title {
+            font-size: clamp(4rem, 12vw, 15rem); font-weight: 900; line-height: 1; letter-spacing: -5px; text-align: center;
+            background: linear-gradient(to right, #fff, var(--cyan), var(--violet));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            z-index: 2; position: relative; transition: transform 0.3s;
+        }
+        
+        /* Glitch Effect on Hover */
+        .hero-title:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-5px, 5px) }
+            40% { transform: translate(-5px, -5px) }
+            60% { transform: translate(5px, 5px) }
+            80% { transform: translate(5px, -5px) }
+            100% { transform: translate(0) }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem; color: var(--text-dim); margin-top: 20px; text-transform: uppercase; letter-spacing: 5px; z-index: 2;
+        }
+
+        .scroll-indicator {
+            position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
+            color: var(--cyan); text-transform: uppercase; letter-spacing: 2px;
+            animation: bounce 2s infinite; font-weight: bold; font-size: 0.9rem; z-index: 2;
+        }
+        @keyframes bounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 15px); } }
+
+        /* === 2. INFINITE MARQUEE RIBBONS === */
+        .marquee-container { padding: 4rem 0; background: var(--bg-card); transform: rotate(-2deg) scale(1.1); margin: 5rem 0; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); position: relative; z-index: 10;}
+        .marquee { display: flex; white-space: nowrap; overflow: hidden; }
+        .marquee-content { font-size: 3rem; font-weight: 800; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.3); padding: 0 2rem; display: flex; gap: 4rem; animation: scroll-left 25s linear infinite; }
+        .marquee.reverse .marquee-content { animation: scroll-right 25s linear infinite; }
+        .marquee-content span { display: inline-block; transition: 0.3s; }
+        .marquee-content span:hover { color: var(--cyan); -webkit-text-stroke: 0px; text-shadow: 0 0 20px var(--cyan); }
+
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes scroll-right { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+
+        /* === 3. APPLE-STYLE STICKY SCRUBBING === */
+        .sticky-wrapper { height: 300vh; position: relative; }
+        .sticky-content {
+            position: sticky; top: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
+            padding: 0 2rem; overflow: hidden;
+        }
+        .scrub-text {
+            font-size: clamp(2rem, 5vw, 4.5rem); font-weight: 700; line-height: 1.2; text-align: center; max-width: 1200px;
+        }
+        .word { opacity: 0.1; transition: opacity 0.1s, transform 0.3s; display: inline-block; margin: 0 5px; }
+
+        /* === 4. BENTO BOX CURRICULUM GRID (3D Enhanced) === */
+        .bento-section { padding: 10rem 2rem; max-width: 1400px; margin: 0 auto; perspective: 1000px; }
+        .section-heading { font-size: 4rem; margin-bottom: 4rem; text-align: center; color: #fff; }
+        .section-heading span { color: var(--violet); }
+        
+        .bento-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 300px); gap: 1.5rem;
+        }
+        
+        .bento-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 2.5rem; position: relative; overflow: hidden; 
+            display: flex; flex-direction: column; justify-content: flex-end;
+            transform-style: preserve-3d; transition: transform 0.1s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-large { grid-column: span 2; grid-row: span 2; background: linear-gradient(135deg, #0a0a10, #1a1a2e); }
+        .card-wide { grid-column: span 2; }
+        
+        .bento-card h3 { font-size: 2rem; color: #fff; margin-bottom: 10px; transform: translateZ(30px); }
+        .bento-card p { color: var(--text-dim); transform: translateZ(20px); }
+        .bento-card .icon { position: absolute; top: 20px; right: 20px; font-size: 3rem; opacity: 0.2; transition: 0.5s; transform: translateZ(10px); }
+        .bento-card:hover .icon { opacity: 1; color: var(--cyan); }
+        
+        /* Dynamic Glow border injected via JS */
+        .bento-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.06), transparent 40%);
+            z-index: -1; pointer-events: none;
+        }
+
+        /* === 5. INTERACTIVE LIVE TERMINAL === */
+        .terminal-section { padding: 8rem 2rem; background: #000; position: relative; }
+        .terminal-window {
+            max-width: 900px; margin: 0 auto; background: #050508; border: 1px solid #333; border-radius: 12px;
+            overflow: hidden; box-shadow: 0 30px 60px rgba(0, 240, 255, 0.1);
+            transition: 0.3s;
+        }
+        .terminal-header { background: #111; padding: 15px 20px; display: flex; gap: 10px; border-bottom: 1px solid #333; }
+        .dot { width: 14px; height: 14px; border-radius: 50%; transition: 0.2s; }
+        .dot:hover { transform: scale(1.5); }
+        .dot-red { background: #ff5f56; cursor: pointer; pointer-events: auto; } /* Easter Egg Trigger */
+        .dot-yellow { background: #ffbd2e; } .dot-green { background: #27c93f; }
+        .terminal-body { padding: 2rem; font-family: 'Courier New', Courier, monospace; color: #00ff00; font-size: 1.2rem; min-height: 300px; line-height: 1.5; }
+        
+        .alert-mode { background: #300 !important; color: #f00 !important; border-color: #f00 !important; }
+
+        /* === 6. DRAG AND DROP SANDBOX === */
+        .sandbox-section { padding: 10rem 2rem; text-align: center; position: relative; overflow: hidden; min-height: 80vh; border-top: 1px solid var(--border); }
+        .drag-area { position: relative; width: 100%; height: 500px; margin-top: 3rem; background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 70%); border: 1px dashed var(--border); border-radius: 20px; overflow: hidden; }
+        
+        .draggable {
+            width: 130px; height: 130px; background: rgba(10,10,15,0.8); border: 1px solid var(--violet);
+            backdrop-filter: blur(10px); border-radius: 15px; position: absolute; display: flex;
+            justify-content: center; align-items: center; font-weight: bold; color: var(--cyan);
+            user-select: none; transition: transform 0.1s; z-index: 10; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .draggable:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(138, 43, 226, 0.6); }
+        .draggable:active { transform: scale(0.95); border-color: var(--pink); background: rgba(30,10,30,0.9); }
+
+        /* === 7. FOOTER === */
+        footer { padding: 8rem 2rem 4rem; text-align: center; background: #000; border-top: 1px solid var(--border); }
+        .footer-huge { font-size: clamp(3rem, 10vw, 10rem); font-weight: 900; -webkit-text-stroke: 2px #222; color: transparent; transition: 0.5s; letter-spacing: -2px; }
+        .footer-huge:hover { color: #fff; -webkit-text-stroke: 0px; text-shadow: 0 0 40px rgba(255,255,255,0.5); }
+
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+            .card-large, .card-wide { grid-column: span 2; }
+        }
+        @media (max-width: 600px) {
+            .bento-grid { grid-template-columns: 1fr; }
+            .card-large, .card-wide { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Scroll Progress -->
+    <div id="scroll-progress"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- 1. HERO SECTION WITH CANVAS -->
+    <section class="hero">
+        <canvas id="heroCanvas"></canvas>
+        <h1 class="hero-title">E-SKILLS<br>WEB</h1>
+        <p class="hero-subtitle">The Ultimate Engineering Institute</p>
+        <div class="scroll-indicator">Scroll to Execute System</div>
+    </section>
+
+    <!-- 2. INFINITE MARQUEE -->
+    <section class="marquee-container">
+        <div class="marquee hover-sound">
+            <div class="marquee-content">
+                <span>FULL-STACK MERN</span> <span>•</span> <span>ARTIFICIAL INTELLIGENCE</span> <span>•</span> <span>QUANTUM COMPUTING</span> <span>•</span> <span>WEB3 ARCHITECTURE</span> <span>•</span> <span>CYBERSECURITY</span> <span>•</span>
+                <span>FULL-STACK MERN</span> <span>•</span> <span>ARTIFICIAL INTELLIGENCE</span> <span>•</span> <span>QUANTUM COMPUTING</span> <span>•</span> <span>WEB3 ARCHITECTURE</span> <span>•</span> <span>CYBERSECURITY</span> <span>•</span>
+            </div>
+        </div>
+        <div class="marquee reverse hover-sound" style="margin-top: 20px;">
+            <div class="marquee-content">
+                <span>NODE.JS</span> <span>•</span> <span>PYTHON</span> <span>•</span> <span>REACT</span> <span>•</span> <span>MONGODB</span> <span>•</span> <span>TENSORFLOW</span> <span>•</span> <span>AWS DEVOPS</span> <span>•</span>
+                <span>NODE.JS</span> <span>•</span> <span>PYTHON</span> <span>•</span> <span>REACT</span> <span>•</span> <span>MONGODB</span> <span>•</span> <span>TENSORFLOW</span> <span>•</span> <span>AWS DEVOPS</span> <span>•</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. STICKY SCRUBBING REVEAL -->
+    <section class="sticky-wrapper" id="stickyWrapper">
+        <div class="sticky-content">
+            <p class="scrub-text" id="scrubText">
+                We do not teach theory. We build enterprise-grade engineers. Our curriculums simulate live production servers, forcing students to architect real, scalable code from day one in Indore.
+            </p>
+        </div>
+    </section>
+
+    <!-- 4. 3D BENTO BOX GRID -->
+    <section class="bento-section">
+        <h2 class="section-heading">Architectural <span>Divisions</span></h2>
+        <div class="bento-grid">
+            <div class="bento-card card-large hover-sound">
+                <div class="icon">💻</div>
+                <h3>Advanced MERN Core</h3>
+                <p>Complete deployment lifecycles. JWT Auth, React state management, complex MongoDB aggregations.</p>
+            </div>
+            <div class="bento-card hover-sound">
+                <div class="icon">🤖</div>
+                <h3>AI & LLMs</h3>
+                <p>Neural network training and Generative AI prompt systems.</p>
+            </div>
+            <div class="bento-card hover-sound">
+                <div class="icon">☁️</div>
+                <h3>Cloud DevOps</h3>
+                <p>AWS EC2, Docker containers, and CI/CD automated pipelines.</p>
+            </div>
+            <div class="bento-card card-wide hover-sound">
+                <div class="icon">🎨</div>
+                <h3>UI/UX Systems</h3>
+                <p>Wireframing, Design Tokens, and front-end integration logic via Figma.</p>
+            </div>
+            <div class="bento-card hover-sound">
+                <div class="icon">🔒</div>
+                <h3>Cyber Security</h3>
+                <p>Penetration testing and server-side encryption standards.</p>
+            </div>
+            <div class="bento-card hover-sound">
+                <div class="icon">📈</div>
+                <h3>Data Structures</h3>
+                <p>Algorithmic efficiency and competitive FAANG interview prep.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. INTERACTIVE LIVE TERMINAL & EASTER EGG -->
+    <section class="terminal-section">
+        <div class="terminal-window" id="terminalMain">
+            <div class="terminal-header">
+                <!-- Red dot has an ID for the easter egg -->
+                <div class="dot dot-red hover-sound" id="hackBtn" title="Click 3 times"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+            </div>
+            <div class="terminal-body" id="terminalOutput">
+                <!-- Text injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. INTERACTIVE DRAG AND DROP -->
+    <section class="sandbox-section">
+        <h2 class="section-heading">Interactive <span>Sandbox</span></h2>
+        <p style="color: var(--text-dim); font-size: 1.2rem;">Prove your interface controls. Click and drag the server nodes.</p>
+        
+        <div class="drag-area" id="dragArea">
+            <div class="draggable hover-sound" style="top: 20%; left: 20%;">Database</div>
+            <div class="draggable hover-sound" style="top: 50%; left: 50%;">API Node</div>
+            <div class="draggable hover-sound" style="top: 30%; left: 70%;">Client</div>
+        </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer>
+        <h1 class="footer-huge">E-SKILLS WEB</h1>
+        <p style="color: var(--text-dim); margin-top: 2rem; font-family: monospace;">SYSTEM.EXIT(0) // Developed as a Masterpiece Assignment.</p>
+    </footer>
+
+    <!-- === SYSTEM SCRIPTS (THE BLACK MAGIC) === -->
+    <script>
+        // --- 1. PURE JS AUDIO SYNTHESIZER (No external files) ---
+        // Creates a highly futuristic "tech blip" sound on hover
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playBlip() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.type = 'sine'; // Smooth electronic beep
+            osc.frequency.setValueAtTime(800 + Math.random() * 400, audioCtx.currentTime); // Random high pitch
+            
+            gainNode.gain.setValueAtTime(0.02, audioCtx.currentTime); // Very quiet
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1); // Quick fade
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        document.querySelectorAll('.hover-sound').forEach(el => {
+            el.addEventListener('mouseenter', playBlip);
+        });
+
+        // --- 2. CUSTOM CURSOR PHYSICS ---
+        const dot = document.getElementById('cursorDot');
+        const ring = document.getElementById('cursorRing');
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+        let ringX = mouseX, ringY = mouseY;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px';
+        });
+
+        function animateCursor() {
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('.bento-card, .draggable, .marquee-content span, .dot-red').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                ring.style.transform = 'translate(-50%, -50%) scale(1.8)';
+                ring.style.borderColor = 'var(--cyan)';
+            });
+            el.addEventListener('mouseleave', () => {
+                ring.style.transform = 'translate(-50%, -50%) scale(1)';
+                ring.style.borderColor = 'var(--violet)';
+            });
+        });
+
+        // --- 3. INTERACTIVE CONSTELLATION CANVAS ---
+        const canvas = document.getElementById('heroCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        for (let i = 0; i < 80; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2
+            });
+        }
+
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = '#00f0ff';
+                ctx.fill();
+
+                // Connect to mouse
+                let dx = mouseX - p.x;
+                let dy = mouseY - p.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 150) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(mouseX, mouseY);
+                    ctx.strokeStyle = `rgba(0, 240, 255, ${1 - dist/150})`;
+                    ctx.stroke();
+                }
+            });
+            requestAnimationFrame(drawCanvas);
+        }
+        drawCanvas();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // --- 4. SCROLL PROGRESS & APPLE SCRUBBING ---
+        const scrubText = document.getElementById('scrubText');
+        const words = scrubText.innerText.split(' ');
+        scrubText.innerHTML = '';
+        words.forEach(word => {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.innerText = word + ' ';
+            scrubText.appendChild(span);
+        });
+
+        const wordElements = document.querySelectorAll('.word');
+        const stickyWrapper = document.getElementById('stickyWrapper');
+
+        window.addEventListener('scroll', () => {
+            // Top Progress Bar
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('scroll-progress').style.width = ((winScroll / height) * 100) + '%';
+
+            // Text Scrubbing
+            const rect = stickyWrapper.getBoundingClientRect();
+            const scrollDist = -rect.top;
+            const scrollH = rect.height - window.innerHeight;
+            
+            if (scrollDist > 0 && scrollDist < scrollH) {
+                const prog = scrollDist / scrollH;
+                const wordsToHighlight = Math.floor(prog * wordElements.length);
+                
+                wordElements.forEach((word, index) => {
+                    if (index < wordsToHighlight) {
+                        word.style.opacity = '1';
+                        word.style.color = 'var(--cyan)';
+                        word.style.transform = 'scale(1.05)';
+                    } else {
+                        word.style.opacity = '0.1';
+                        word.style.color = 'var(--text-main)';
+                        word.style.transform = 'scale(1)';
+                    }
+                });
+            }
+        });
+
+        // --- 5. 3D BENTO BOX PARALLAX ---
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Track mouse for CSS glow
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+
+                // 3D Tilt Math
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -10; // Max 10 deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+        });
+
+        // --- 6. TERMINAL TYPING & EASTER EGG ---
+        const terminalOutput = document.getElementById('terminalOutput');
+        let codeString = `> Initializing E-Skills Web Core System...
+> Booting up Kernel v9.4.2... [OK]
+> Bypassing standard HTML templates... [SUCCESS]
+> Fetching architectural modules: MERN, AI, DevOps...
+> System Ready. Awaiting user commands_`;
+
+        let i = 0, isTyping = false;
+        function typeWriter() {
+            if (i < codeString.length) {
+                terminalOutput.innerHTML += codeString.charAt(i) === '\n' ? '<br>' : codeString.charAt(i);
+                i++;
+                if (i % 5 === 0) playBlip(); // Sound effect while typing
+                setTimeout(typeWriter, Math.random() * 50 + 10);
+            }
+        }
+
+        const terminalObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !isTyping) {
+                isTyping = true;
+                setTimeout(typeWriter, 500);
+            }
+        }, { threshold: 0.5 });
+        terminalObserver.observe(document.querySelector('.terminal-window'));
+
+        // The Hacker Easter Egg
+        let clickCount = 0;
+        document.getElementById('hackBtn').addEventListener('click', () => {
+            clickCount++;
+            if(clickCount === 3) {
+                const term = document.getElementById('terminalMain');
+                term.classList.add('alert-mode');
+                terminalOutput.innerHTML = `> SECURITY BREACH DETECTED <br>> INITIATING LOCKDOWN PROTOCOL...<br>> UNAUTHORIZED ACCESS ATTEMPT BY TEACHER...<br>> SYSTEM OVERRIDE FAILED.`;
+                playBlip(); setTimeout(playBlip, 100); setTimeout(playBlip, 200);
+                setTimeout(() => { term.classList.remove('alert-mode'); terminalOutput.innerHTML = '> System restored. Be careful.'; clickCount = 0; }, 3000);
+            }
+        });
+
+        // --- 7. DRAG AND DROP PHYSICS ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dragArea = document.getElementById('dragArea');
+
+        draggables.forEach(draggable => {
+            let isDragging = false, offsetX, offsetY;
+
+            draggable.addEventListener('mousedown', (e) => {
+                isDragging = true; playBlip();
+                const rect = draggable.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                draggable.style.zIndex = 1000;
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const areaRect = dragArea.getBoundingClientRect();
+                let x = e.clientX - areaRect.left - offsetX;
+                let y = e.clientY - areaRect.top - offsetY;
+                x = Math.max(0, Math.min(x, areaRect.width - draggable.offsetWidth));
+                y = Math.max(0, Math.min(y, areaRect.height - draggable.offsetHeight));
+                draggable.style.left = x + 'px';
+                draggable.style.top = y + 'px';
+            });
+
+            document.addEventListener('mouseup', () => {
+                if(isDragging) { isDragging = false; draggable.style.zIndex = 10; playBlip(); }
+            });
+        });
+    </script>
+</body>
+</html>
